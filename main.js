@@ -11,6 +11,19 @@
     });
   });
 
+  // Theme toggle. The <head> script already set data-theme; this flips and saves it.
+  const themeToggle = document.querySelector('.theme-toggle');
+  if (themeToggle) {
+    const root = document.documentElement;
+    const sync = () => themeToggle.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+    sync();
+    themeToggle.addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+      sync();
+    });
+  }
+
   // Easter egg
   const ionceItems = [
     { text: "got squashed by my own rucksack in Poland.",     color: "orange" },
@@ -18,19 +31,18 @@
     { text: "visited the rabbit island in Japan.",             color: "orange" },
     { text: "paid £25 for a chicken Kyiv (it was worth it).",  color: "pink"   },
     { text: "ran a marathon.",                                 color: "orange" },
-    { text: "got engaged after 3 weeks (we're still married).",color: "pink"   },
-    { text: "dressed as a daffodil for charity.",              color: "orange" },
-    { text: "took a cat on a train from Kraków to Duisburg.",  color: "pink"   },
-    { text: "attended the Krampuslauf.",                       color: "orange" },
-    { text: "did a skydive.",                                  color: "pink"   },
-    { text: "petted a cheetah.",                               color: "orange" },
-    { text: "snowboarded a black run.",                        color: "pink"   },
-    { text: "slept in the Okavango Delta.",                    color: "orange" },
-    { text: "fell down some temple steps.",                    color: "pink"   },
-    { text: "moved 280 miles away on a whim.",                 color: "orange" },
-    { text: "went whale watching and saw zero whales.",        color: "pink"   },
-    { text: "stood behind a waterfall.",                       color: "orange" },
-    { text: "accidentally took part in a tractor rally.",      color: "pink"   },
+    { text: "dressed as a daffodil for charity.",              color: "pink"   },
+    { text: "took a cat on a train from Kraków to Duisburg.",  color: "orange" },
+    { text: "attended the Krampuslauf.",                       color: "pink"   },
+    { text: "did a skydive.",                                  color: "orange" },
+    { text: "petted a cheetah.",                               color: "pink"   },
+    { text: "snowboarded a black run.",                        color: "orange" },
+    { text: "slept in the Okavango Delta.",                    color: "pink"   },
+    { text: "fell down some temple steps.",                    color: "orange" },
+    { text: "moved 280 miles away on a whim.",                 color: "pink"   },
+    { text: "went whale watching and saw zero whales.",        color: "orange" },
+    { text: "stood behind a waterfall.",                       color: "pink"   },
+    { text: "accidentally took part in a tractor rally.",      color: "orange" },
   ];
 
   const ionceBtn = document.getElementById('ionce-button');
@@ -281,6 +293,7 @@
 
   // Manual fallback list: id is the part after youtube.com/shorts/
   const shortsFallback = [
+    { id: "47gezHjrSX8", title: "STOP wasting your AI tokens." },
     { id: "Fmnx8Z3scsA", title: "Too many tasks? Do this." },
     { id: "ljE81wXtH0U", title: "Where will AI em dash epidemic end?" },
     { id: "eugAWJV0uXk", title: "I tried Claude Fable and I have questions" },
