@@ -8,30 +8,55 @@
 *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  /* Acid pop palette — white base, black ink, orange/pink/lime. No neutrals, no beige. */
+  color-scheme: light;
+
+  /* Palette: purple, pink, yellow, blue, mint. Used as highlights and fills;
+     body text stays ink, so contrast never depends on the bright colours. */
+  --c-purple: #9461DD;
+  --c-pink: #E067B0;
+  --c-yellow: #F8E462;
+  --c-blue: #57B7F2;
+  --c-mint: #72F0D5;
+  --palette-stripe: linear-gradient(90deg,
+    var(--c-purple) 0 20%, var(--c-pink) 20% 40%, var(--c-yellow) 40% 60%,
+    var(--c-blue) 60% 80%, var(--c-mint) 80% 100%);
+
+  /* Light theme: white base, faint lavender wash for alternate blocks. */
   --paper: #FFFFFF;
-  --paper-dark: #CFEE88;          /* lime feature-section blocks */
+  --paper-dark: #F7F4FC;
   --paper-border: #0A100D;
   --paper-divider: #0A100D;
   --paper-divider-strong: #0A100D;
 
-  --mauve: #CFEE88;               /* lime brand surface: nav, footer, feature blocks */
-  --mauve-soft: #FFFFFF;          /* white surfaces */
-  --mauve-hover: #FB399A;         /* interactive hover surface -> pink */
-  --mauve-card: #FFFFFF;          /* cards: white w/ black border */
-  --mauve-border: #0A100D;        /* black hairlines */
+  --mauve: #F7F4FC;
+  --mauve-soft: #FFFFFF;
+  --mauve-hover: var(--c-pink);
+  --mauve-card: #FFFFFF;
+  --mauve-border: #0A100D;
   --mauve-border-strong: #0A100D;
 
-  --violet: #FF4400;             /* primary action -> orange */
-  --violet-light: #FB399A;       /* action hover -> pink */
-  --violet-deep: #0A100D;        /* small-text roles -> black (AA on white/lime) */
-  --clay: #FB399A;              /* secondary accent -> pink */
-  --clay-deep: #FB399A;         /* display italic accent words -> pink */
+  --violet: var(--c-purple);     /* primary action */
+  --violet-light: var(--c-pink);
+  --violet-deep: #0A100D;        /* small-text roles */
+  --clay: var(--c-pink);         /* decorative pink */
+  --clay-deep: #C2448F;          /* pink as text: 4.6:1 on white */
 
   --ink: #0A100D;
-  --text: #0A100D;              /* primary copy */
-  --text-soft: #2E3630;         /* lead paragraphs: a step off black */
-  --text-muted: #4F5952;        /* supporting copy — 7.3:1 on white, 5.6:1 on lime */
+  --text: #0A100D;
+  --text-soft: #2E3630;
+  --text-muted: #4F5952;
+
+  /* Roles that flip between themes */
+  --btn-bg: #0A100D;
+  --btn-text: #FFFFFF;
+  --on-accent: #FFFFFF;          /* text on purple */
+  --on-bright: #0A100D;          /* text on pink, yellow, blue, mint, in both themes */
+  --feature-card: #0A100D;
+  --feature-card-text: #FFFFFF;
+  --feature-card-muted: rgba(255, 255, 255, 0.72);
+  --hairline-soft: rgba(10, 16, 13, 0.18);
+  --field-bg: #FFFFFF;
+  --field-border: rgba(10, 16, 13, 0.25);
 
   --font-display: "Cormorant Garamond", Georgia, serif;
   --font-body: "Outfit", system-ui, sans-serif;
@@ -42,6 +67,38 @@
   /* One content width for the whole site. Sections keep full-bleed
      backgrounds; only their contents are constrained. */
   --container: 1140px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #131118;
+  --paper-dark: #1B1822;
+  --paper-border: #3D3748;
+  --paper-divider: #3D3748;
+  --paper-divider-strong: #3D3748;
+
+  --mauve: #1B1822;
+  --mauve-soft: #231F2C;
+  --mauve-card: #131118;
+  --mauve-border: #3D3748;
+  --mauve-border-strong: #3D3748;
+
+  --violet-deep: #ECE8F3;
+  --clay-deep: #EE8CC7;
+
+  --ink: #F3F0F8;
+  --text: #F3F0F8;
+  --text-soft: #D6D0E0;
+  --text-muted: #ADA6BB;
+
+  --btn-bg: #F3F0F8;
+  --btn-text: #131118;
+  --feature-card: #1F1B27;
+  --feature-card-text: #F3F0F8;
+  --feature-card-muted: rgba(243, 240, 248, 0.72);
+  --hairline-soft: rgba(243, 240, 248, 0.18);
+  --field-bg: #1B1822;
+  --field-border: rgba(243, 240, 248, 0.28);
 }
 
 html { scroll-behavior: smooth; }
@@ -92,19 +149,19 @@ a { color: inherit; }
   border-radius: 3px;
   transition: color 0.2s, background 0.2s;
 }
-.nav-links a:hover { color: #FFFFFF; background: #0A100D; }
+.nav-links a:hover { color: var(--btn-text); background: var(--btn-bg); }
 .nav-cta {
   font-size: 0.78rem;
   font-weight: 500;
-  color: #FFFFFF;
-  background: #0A100D;
+  color: var(--btn-text);
+  background: var(--btn-bg);
   padding: 0.42rem 1rem;
   border-radius: 3px;
   text-decoration: none;
   letter-spacing: 0.04em;
   transition: background 0.2s;
 }
-.nav-cta:hover { background: #0A100D; outline: 2px solid var(--violet); outline-offset: 2px; }
+.nav-cta:hover { background: var(--btn-bg); outline: 2px solid var(--violet); outline-offset: 2px; }
 
 /* ---------- SECTION HEADINGS (shared) ---------- */
 .section-tag {
@@ -141,7 +198,7 @@ a { color: inherit; }
 /* HERO */
 #hero {
   min-height: 100vh;
-  background: var(--mauve);
+  background: var(--paper);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -216,8 +273,8 @@ a { color: inherit; }
 }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; }
 .btn-primary {
-  background: #0A100D;
-  color: #FFFFFF;
+  background: var(--btn-bg);
+  color: var(--btn-text);
   padding: 0.7rem 1.6rem;
   border-radius: 3px;
   font-size: 0.9rem;
@@ -225,7 +282,7 @@ a { color: inherit; }
   text-decoration: none;
   transition: background 0.2s;
 }
-.btn-primary:hover { background: var(--violet); color: #FFFFFF; }
+.btn-primary:hover { background: var(--violet); color: var(--on-accent); }
 .btn-ghost {
   border: 1px solid var(--violet);
   color: var(--violet-deep);
@@ -236,7 +293,7 @@ a { color: inherit; }
   text-decoration: none;
   transition: background 0.2s, color 0.2s;
 }
-.btn-ghost:hover { background: var(--violet); color: #FFFFFF; }
+.btn-ghost:hover { background: var(--violet); color: var(--on-accent); }
 
 
 .social-links { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
@@ -404,13 +461,14 @@ section { padding: 5rem max(2.5rem, calc((100% - var(--container)) / 2)); }
 }
 .bg-card {
   border: 1px solid var(--paper-border);
-  padding: 1.5rem;
+  padding: 1.75rem 1.5rem 2rem;
   border-radius: 2px;
-  background: #0A100D;
+  background: var(--feature-card);
 }
-.bg-card .bg-card-tag,
-.bg-card .bg-card-title,
-.bg-card .bg-card-desc { color: #FFFFFF; }
+/* Hierarchy on the dark card: lime tag, big white title, softer smaller body. */
+.bg-card .bg-card-tag   { color: var(--c-mint); margin-bottom: 0.9rem; }
+.bg-card .bg-card-title { color: var(--feature-card-text); font-size: 1.65rem; line-height: 1.15; margin-bottom: 0.75rem; }
+.bg-card .bg-card-desc  { color: var(--feature-card-muted); font-size: 0.95rem; }
 .bg-card-tag {
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -453,6 +511,15 @@ section { padding: 5rem max(2.5rem, calc((100% - var(--container)) / 2)); }
   background: var(--paper-divider-strong);
 }
 .wr-grid + .wr-subsection-label { margin-top: 2rem; }
+/* Watch grids have uneven card counts: the last card fills its row, so the dark
+   grid background never shows as an empty cell. */
+@media (min-width: 901px) {
+  #section-watchread .wr-card:last-child:nth-child(3n+1) { grid-column: span 3; }
+  #section-watchread .wr-card:last-child:nth-child(3n+2) { grid-column: span 2; }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  #section-watchread .wr-card:last-child:nth-child(odd) { grid-column: span 2; }
+}
 
 .wr-card {
   background: var(--paper);
@@ -469,7 +536,7 @@ section { padding: 5rem max(2.5rem, calc((100% - var(--container)) / 2)); }
 #section-watchread .wr-card:hover { background: var(--violet); }
 #section-watchread .wr-card:hover .wr-card-type,
 #section-watchread .wr-card:hover .wr-card-title,
-#section-watchread .wr-card:hover .wr-card-link { color: #0A100D; }
+#section-watchread .wr-card:hover .wr-card-link { color: var(--on-bright); }
 .wr-card-type {
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -595,6 +662,8 @@ section { padding: 5rem max(2.5rem, calc((100% - var(--container)) / 2)); }
   .ionce-button:hover::after { transform: rotate(180deg); }
 }
 .ionce-button:hover { opacity: 0.85; }
+.ionce-button--orange { color: var(--violet); }
+.ionce-button--pink   { color: var(--clay-deep); }
 .ionce-button--violet { color: var(--violet); }
 .ionce-button--clay   { color: var(--clay-deep); }
 
@@ -637,7 +706,7 @@ section { padding: 5rem max(2.5rem, calc((100% - var(--container)) / 2)); }
 
 /* CONNECT */
 #connect {
-  background: var(--mauve);
+  background: var(--paper);
   color: var(--ink);
   padding: 3rem max(2.5rem, calc((100% - var(--container)) / 2)) 5rem;
 }
@@ -686,16 +755,9 @@ section { padding: 5rem max(2.5rem, calc((100% - var(--container)) / 2)); }
   align-items: center;
   gap: 1rem;
 }
-/* The two-column track is for the pair of buttons. Everything else in here
-   (divider, newsletter blurb, Kit form) is full-width and must span both,
-   otherwise it gets dealt into the button columns. */
-.connect-actions > .newsletter-divider,
-.connect-actions > .connect-text,
-.connect-actions > .newsletter-form { grid-column: 1 / -1; }
-.connect-actions > .connect-text { margin-bottom: 0; }
 .btn-email {
-  background: #0A100D;
-  color: #FFFFFF;
+  background: var(--btn-bg);
+  color: var(--btn-text);
   padding: 0.65rem 1.4rem;
   border-radius: 3px;
   font-size: 0.85rem;
@@ -704,7 +766,7 @@ section { padding: 5rem max(2.5rem, calc((100% - var(--container)) / 2)); }
   transition: background 0.2s;
   white-space: nowrap;
 }
-.btn-email:hover { background: var(--violet); color: #FFFFFF; }
+.btn-email:hover { background: var(--violet); color: var(--on-accent); }
 .connect-social {
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -718,132 +780,6 @@ section { padding: 5rem max(2.5rem, calc((100% - var(--container)) / 2)); }
 
 
 
-
-/* NEWSLETTER FORM */
-.newsletter-divider {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  margin: 0.75rem 0 0.25rem;
-  gap: 0.75rem;
-}
-.newsletter-divider::before,
-.newsletter-divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: rgba(10, 16, 13, 0.18);
-}
-.newsletter-divider-label {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--violet-deep);
-  white-space: nowrap;
-}
-.newsletter-fields {
-  display: flex;
-  gap: 0.5rem;
-  align-items: stretch;
-  flex-wrap: wrap;
-}
-.newsletter-input-wrap {
-  flex: 1 1 200px;
-}
-.newsletter-input {
-  width: 100%;
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid rgba(10, 16, 13, 0.25);
-  border-radius: 3px;
-  color: var(--ink);
-  font-size: 0.875rem;
-  padding: 0.65rem 0.9rem;
-  outline: none;
-  transition: border-color 0.2s;
-  font-family: var(--font-body);
-}
-.newsletter-input::placeholder { color: rgba(10, 16, 13, 0.5); }
-.newsletter-input:focus { border-color: var(--violet); }
-.newsletter-submit {
-  background: #0A100D;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 3px;
-  font-size: 0.85rem;
-  font-weight: 500;
-  padding: 0.65rem 1.25rem;
-  cursor: pointer;
-  transition: background 0.2s;
-  white-space: nowrap;
-  position: relative;
-  overflow: hidden;
-  font-family: var(--font-body);
-}
-.newsletter-submit:hover { background: var(--violet); color: #FFFFFF; }
-.newsletter-substack-link {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45em;
-  text-decoration: none;
-  text-align: center;
-  background: var(--clay-deep);
-  color: #FFFFFF;
-}
-.newsletter-substack-link:hover { background: var(--violet); color: #FFFFFF; }
-/* Open-book glyph is optically top-heavy; nudge it down to sit centred with the text */
-.newsletter-substack-link .icon { transform: translateY(0.1em); }
-.newsletter-submit > span { display: block; }
-/* spinner (hidden by default, shown when active) */
-.formkit-spinner {
-  display: flex;
-  height: 0;
-  width: 0;
-  margin: 0 auto;
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  overflow: hidden;
-  transition: all 300ms ease-in-out;
-}
-.newsletter-submit[data-active] .formkit-spinner { height: 100%; width: 40px; }
-.newsletter-submit[data-active] .formkit-spinner ~ span { opacity: 0; }
-.formkit-spinner > div {
-  margin: auto;
-  width: 8px; height: 8px;
-  background: #fff;
-  opacity: 0.6;
-  border-radius: 50%;
-  display: inline-block;
-  animation: formkit-bouncedelay-formkit-form-data-uid-9ef2ff9e05- 1.4s infinite ease-in-out both;
-}
-.formkit-spinner > div:nth-child(1) { animation-delay: -0.32s; }
-.formkit-spinner > div:nth-child(2) { animation-delay: -0.16s; }
-/* Kit's ck.5.js normally injects this keyframe, named after the form's data-uid.
-   Defining it here means the spinner still animates if their CSS doesn't land. */
-@keyframes formkit-bouncedelay-formkit-form-data-uid-9ef2ff9e05- {
-  0%, 80%, 100% { transform: scale(0); }
-  40% { transform: scale(1); }
-}
-.newsletter-form .formkit-alert {
-  border-radius: 3px;
-  list-style: none;
-  margin: 0.75rem 0 0;
-  padding: 0.6rem 0.9rem;
-  font-size: 0.8rem;
-}
-.newsletter-form .formkit-alert:empty { display: none; }
-.newsletter-form .formkit-alert-success {
-  background: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(10, 16, 13, 0.25);
-  color: var(--ink);
-}
-.newsletter-form .formkit-alert-error {
-  background: rgba(251, 57, 154, 0.12);
-  border: 1px solid var(--clay-deep);
-  color: var(--clay-deep);
-}
 
 /* FOOTER */
 .site-footer {
@@ -876,7 +812,7 @@ section { padding: 5rem max(2.5rem, calc((100% - var(--container)) / 2)); }
   padding: 0.4rem 0.75rem;
   transition: background 0.2s;
 }
-.footer-btn:hover { background: var(--mauve-hover); color: #FFFFFF; }
+.footer-btn:hover { background: var(--mauve-hover); color: var(--on-bright); }
 .site-footer p {
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -1228,360 +1164,75 @@ section { padding: 5rem max(2.5rem, calc((100% - var(--container)) / 2)); }
 }
 
 
-/* =========================================================================
-   Merged from cv-reviews.css (CV Reviews page styles)
-   ========================================================================= */
-
-/* =========================================================================
-   CV Reviews page styles — applied on top of styles.css + blog.css
-   ========================================================================= */
-
-/* ---------- HERO (text left, photo right) ---------- */
-.hero-split {
-  display: grid;
-  grid-template-columns: 1fr 300px;
-  gap: 3rem;
-  align-items: center;
-  max-width: 1100px;
-}
-.hero-photo {
-  width: 100%;
-  height: auto;
-  display: block;
-  border-radius: 4px;
-  border: 1px solid var(--mauve-border-strong);
-}
-
-@media (max-width: 800px) {
-  .hero-split { grid-template-columns: 1fr; gap: 2rem; }
-  .hero-photo { max-width: 240px; }
-}
-
-/* ---------- HOW IT WORKS ---------- */
-.steps-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
-  counter-reset: step;
-}
-.step-card {
-  border: 1px solid var(--paper-border);
-  padding: 1.5rem;
-  border-radius: 2px;
-  background: var(--paper);
-  position: relative;
-}
-.step-number {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--ink);
-  margin-bottom: 0.5rem;
-}
-.step-title {
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 0.5rem;
-  line-height: 1.2;
-}
-.step-icon { margin-right: 0.45em; }
-.step-desc {
-  font-size: 1.0625rem;
-  color: var(--text-muted);
-  line-height: 1.65;
-}
-
-/* ---------- AI OBJECTION ---------- */
-.objection-text { max-width: 680px; }
-.objection-text p {
-  font-size: 1.15rem;
-  line-height: 1.8;
-  color: var(--text);
-  margin-bottom: 1.3rem;
-}
-.objection-pull {
-  font-family: var(--font-display);
-  font-style: normal;
-  font-size: 1.6rem;
-  line-height: 1.3;
-  color: var(--ink);
-  margin-top: 1.8rem;
-}
-
-/* ---------- PRICING ---------- */
-.pricing-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
-}
-.price-card {
-  background: var(--paper);
-  border: 1px solid var(--paper-border);
-  border-radius: 2px;
-  padding: 1.8rem 1.6rem;
-  display: flex;
-  flex-direction: column;
-}
-/* Highlighted card. Was the old rush tier; now marks the free monthly draw. */
-.price-card--feature { border-color: var(--clay); }
-.price-tier {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--violet-deep);
-  margin-bottom: 0.6rem;
-}
-.price-card--feature .price-tier { color: var(--ink); }
-.price-amount {
-  font-family: var(--font-display);
-  font-size: 2.6rem;
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1;
-  margin-bottom: 0.35rem;
-}
-.price-turnaround {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-bottom: 1.1rem;
-}
-.price-features {
-  list-style: none;
-  margin-bottom: 1.4rem;
-  flex-grow: 1;
-}
-.price-features li {
-  font-size: 1.0625rem;
-  color: var(--text-muted);
-  line-height: 1.6;
-  padding-left: 1.1rem;
-  position: relative;
-  margin-bottom: 0.45rem;
-}
-.price-features li::before {
-  content: "\2192";
-  position: absolute;
-  left: 0;
-  color: var(--violet-deep);
-}
-.price-card--feature .price-features li::before { color: var(--ink); }
-.btn-buy {
-  display: block;
-  text-align: center;
-  background: #0A100D;
-  color: #FFFFFF;
-  padding: 0.7rem 1.4rem;
-  border-radius: 3px;
-  font-size: 0.9rem;
-  font-weight: 500;
-  text-decoration: none;
-  transition: background 0.2s;
-}
-.btn-buy:hover { background: var(--violet); color: #FFFFFF; }
-.btn-buy--clay { background: var(--violet); color: #FFFFFF; }
-.btn-buy--clay:hover { background: #0A100D; color: #FFFFFF; }
-
-/* Founding-rate block inside the Standard card */
-.founding-offer {
-  border: 1px dashed var(--clay-deep);
-  border-radius: 3px;
-  padding: 0.9rem 1rem;
-  margin-bottom: 1.4rem;
-  background: var(--mauve);
-}
-.founding-offer-label {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--ink);
-  margin-bottom: 0.35rem;
-}
-.founding-offer-text {
-  font-size: 0.9rem;
-  color: var(--text);
-  line-height: 1.6;
-  margin-bottom: 0.7rem;
-}
-.founding-offer .btn-buy {
-  font-size: 0.82rem;
-  padding: 0.5rem 1rem;
-}
-
-.pricing-smallprint {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  line-height: 1.7;
-  margin-top: 1.5rem;
-}
-.pricing-smallprint a {
-  color: var(--violet-deep);
-  text-underline-offset: 3px;
-}
-
-/* ---------- FAQ ---------- */
-.faq-list { max-width: 720px; }
-.faq-item {
-  border-bottom: 1px solid var(--paper-divider);
-}
-.faq-item summary {
-  cursor: pointer;
-  list-style: none;
-  padding: 1rem 2rem 1rem 0;
-  font-weight: 500;
-  font-size: 1.05rem;
-  color: var(--text);
-  position: relative;
-}
-.faq-item summary::-webkit-details-marker { display: none; }
-.faq-item summary::after {
-  content: "+";
-  position: absolute;
-  right: 0.25rem;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--violet-deep);
-  font-family: var(--font-mono);
-  transition: transform 0.2s;
-}
-.faq-item[open] summary::after { transform: translateY(-50%) rotate(45deg); }
-.faq-answer {
-  font-size: 1.0625rem;
-  color: var(--text-muted);
-  line-height: 1.7;
-  padding: 0 0 1.2rem;
-  max-width: 620px;
-}
-
-/* ---------- BOTTOM CTA ---------- */
-.cv-cta {
-  background: var(--mauve);
-  padding: 5rem max(2.5rem, calc((100% - var(--container)) / 2));
-}
-.cv-cta-heading {
-  font-family: var(--font-display);
-  font-size: clamp(1.9rem, 3.4vw, 2.5rem);
-  font-weight: 700;
-  line-height: 1.1;
-  color: var(--ink);
-  margin-bottom: 1rem;
-}
-.cv-cta-heading em { font-style: normal; color: var(--ink); }
-.cv-cta-text {
-  font-size: 1.05rem;
-  color: var(--text-soft);
-  line-height: 1.7;
-  max-width: 520px;
-  margin-bottom: 1.5rem;
-}
-
-/* ---------- RESPONSIVE ---------- */
-@media (max-width: 900px) {
-  .steps-grid { grid-template-columns: 1fr; }
-}
-@media (max-width: 700px) {
-  .pricing-grid { grid-template-columns: 1fr; }
-}
-@media (max-width: 600px) {
-  .cv-cta { padding: 3.5rem 1.25rem; }
-}
-
 /* A11y: white-on-colour button labels must qualify as WCAG "large text" (bold, >=18.66px)
    so they clear the 3:1 bar. 1.2rem (19.2px) bold satisfies this. */
-.btn-primary, .btn-ghost, .btn-email,
-.newsletter-submit, .newsletter-substack-link, .btn-buy {
+.btn-primary, .btn-ghost, .btn-email {
   font-weight: 700;
   font-size: 1.2rem;
 }
 
-/* Subscribe CTA at the bottom of the Written section */
-.written-subscribe { margin-top: 2.5rem; text-align: center; }
-.written-subscribe .newsletter-substack-link { display: inline-flex; }
 
-/* Newsletter CTA in the "Ready when you are" section */
-.cv-cta-substack { margin-top: 2.25rem; }
-/* Match the embedded Kit form to the width of the buttons above it. */
-.cv-cta .newsletter-form { max-width: 24rem; }
-/* Email + Subscribe buttons share one width (full-width on mobile, capped on desktop) */
-.cv-cta .btn-email,
-.cv-cta .newsletter-substack-link {
-  width: 100%;
-  max-width: 24rem;
+/* =========================================================================
+   PALETTE HIGHLIGHTS + THEME TOGGLE
+   ========================================================================= */
+
+/* Five-colour stripe under the nav and above the footer */
+.site-nav::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: -4px;
+  height: 3px;
+  background: var(--palette-stripe);
 }
-.cv-cta .btn-email {
-  display: flex;
+.site-footer { position: relative; }
+.site-footer::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: -1px;
+  height: 3px;
+  background: var(--palette-stripe);
+}
+
+/* Each stat and work card picks up one palette colour */
+.stat:nth-child(5n+1), .work-card:nth-child(5n+1) { --accent: var(--c-purple); }
+.stat:nth-child(5n+2), .work-card:nth-child(5n+2) { --accent: var(--c-pink); }
+.stat:nth-child(5n+3), .work-card:nth-child(5n+3) { --accent: var(--c-yellow); }
+.stat:nth-child(5n+4), .work-card:nth-child(5n+4) { --accent: var(--c-blue); }
+.work-card:nth-child(5n)                          { --accent: var(--c-mint); }
+.stat::before {
+  content: '';
+  display: block;
+  width: 2.5rem;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+  margin-bottom: 0.9rem;
+}
+.work-card:hover,
+.work-card[aria-expanded="true"] { box-shadow: inset 0 4px 0 var(--accent); }
+
+.beyond-item:nth-child(2n) .beyond-icon { color: var(--clay-deep); }
+.wr-dot[aria-current="true"] { background: var(--c-pink); }
+
+/* Theme toggle */
+.nav-actions { display: flex; align-items: center; gap: 0.75rem; }
+.theme-toggle {
+  appearance: none;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45em;
-  text-align: center;
-}
-
-/* ---------- PAY-WHAT-YOU-CAN: three options side by side ---------- */
-.pricing-grid--three { grid-template-columns: repeat(3, 1fr); }
-/* The tier label carries an icon now, so it needs to sit on a baseline row. */
-.price-tier {
-  display: flex;
-  align-items: center;
-  gap: 0.45em;
-}
-.price-tier .tag-icon { flex-shrink: 0; }
-
-/* ---------- GARDENER BAND (homepage) ---------- */
-#gardener-band {
-  background: var(--paper-dark);
-  border-top: 1px solid var(--paper-divider);
-  border-bottom: 1px solid var(--paper-divider);
-}
-.gardener-band {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 1.75rem;
-  align-items: start;
-  max-width: 860px;
-}
-.gardener-band-icon {
-  width: 3.25rem;
-  height: 3.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--mauve-border-strong);
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1px solid var(--mauve-border);
   border-radius: 50%;
-  background: var(--paper);
-  flex-shrink: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
 }
-.gardener-band-icon .icon { width: 1.6rem; height: 1.6rem; }
-.gardener-band-heading {
-  font-family: var(--font-display);
-  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
-  font-weight: 700;
-  line-height: 1.12;
-  color: var(--text);
-  margin-bottom: 1rem;
-}
-/* Ink, not pink: this heading sits on the lime surface, where the pink accent
-   wouldn't clear 3:1 for large text. */
-.gardener-band-heading em { font-style: italic; color: var(--ink); }
-.gardener-band-text {
-  font-size: 1.02rem;
-  line-height: 1.75;
-  color: var(--text);
-  margin-bottom: 1rem;
-  max-width: 62ch;
-}
-.gardener-band .btn-primary { margin-top: 0.5rem; display: inline-block; }
-/* These stacking overrides must stay last: same specificity as the rules above,
-   so source order is what makes them win. */
-@media (max-width: 980px) {
-  .pricing-grid--three { grid-template-columns: 1fr; }
-}
-@media (max-width: 700px) {
-  .gardener-band { grid-template-columns: 1fr; gap: 1.1rem; }
-}
+.theme-toggle:hover { background: var(--c-yellow); color: var(--on-bright); }
+.theme-toggle:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+.theme-toggle .icon { width: 1.05rem; height: 1.05rem; }
+.theme-toggle .icon-sun,
+[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
