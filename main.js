@@ -80,8 +80,8 @@
   // (Node reads the feed directly, so those are the reliable baseline). This
   // code is a best-effort *live refresh* on top: browsers can't read the feed
   // cross-origin, so it goes through public RSS relays, which are flaky.
-  //  - A relay returns posts -> the baked Substack cards are swapped out for the
-  //                             fresh ones, ahead of the external cards.
+  //  - A relay returns posts -> any the page doesn't have yet are added at the
+  //                             front; the baked cards are never removed.
   //  - Every relay fails     -> the baked Substack cards stay put, so the
   //                             section is never blank.
   // The carousel then runs over whatever cards ended up in the grid.
@@ -249,23 +249,27 @@
     const items = await fetchSubstackItems();
     if (!items) return; // all relays failed: keep the build-time cards as-is
 
-    // Swap out the build-time Substack cards (and any retired local "Blog"
-    // cards) for the fresh ones; keep the external cards. Slot the live posts
-    // in at the front.
-    wrGrid.querySelectorAll('.wr-card').forEach((card) => {
-      const kind = card.querySelector('.wr-card-type');
-      const label = kind && kind.textContent.trim();
-      if (label === 'Essay' || label === 'Substack' || label === 'Blog') card.remove();
-    });
+    // The relays cache the feed, sometimes for hours, so their copy can be older
+    // than the build-time cards. Only add posts the page doesn't have yet;
+    // never remove the baked ones.
+    const key = (href) => {
+      try { const u = new URL(href); return u.origin + u.pathname; } catch (e) { return href; }
+    };
+    const have = new Set(
+      Array.from(wrGrid.querySelectorAll('.wr-card-link')).map((a) => key(a.href))
+    );
+    const fresh = items.filter((it) => !have.has(key(it.link)));
+    if (!fresh.length) return;
 
     const frag = document.createDocumentFragment();
-    items.slice(0, SUBSTACK_LIMIT).forEach((it) => {
-      frag.appendChild(substackCard(it.title, it.link));
-    });
+    fresh.forEach((it) => frag.appendChild(substackCard(it.title, it.link)));
+    wrGrid.prepend(frag);
 
-    const firstRemaining = wrGrid.querySelector('.wr-card');
-    if (firstRemaining) wrGrid.insertBefore(frag, firstRemaining);
-    else wrGrid.appendChild(frag);
+    // Keep at most SUBSTACK_LIMIT essays: drop the oldest from the end.
+    Array.from(wrGrid.querySelectorAll('.wr-card'))
+      .filter((card) => card.querySelector('.wr-card-type')?.textContent.trim() === 'Essay')
+      .slice(SUBSTACK_LIMIT)
+      .forEach((card) => card.remove());
   };
 
   loadSubstackFeed().then(initWrittenCarousel);
